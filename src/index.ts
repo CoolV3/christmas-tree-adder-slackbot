@@ -53,6 +53,19 @@ const app = new App({
         })
     })
 
+    app.action("send_note", async ({ ack, body, say}) => {
+        await ack
+        const userId = body.user.id
+        const note = body.state?.values["note"]?.["note_text"]?.value?.trim()
+
+        if (!note) {
+            await say?.("Please write a note :hs: ");
+            return
+        }
+
+        await say?.("Note saved.")
+    })
+
     await app.start(3000)
     console.log("The bot is now running. ")
 })();
