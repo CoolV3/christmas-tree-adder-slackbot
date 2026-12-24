@@ -11,7 +11,48 @@ const app = new App({
 
 
 (async () => {
+
+
+    app.message(async ({message, say}) => {
+        if (message.channel_type !== "im") return
+
+        say({
+            text: "Would you want to add a nice note to my christmas tree?",
+            blocks: [
+                {
+                    type: "section",
+                    text: {
+                        type: "plain_text",
+                        text: "Would you want to add a nice note to my christmas tree?"
+                    }
+                },
+                {
+                    type: "input",
+                    block_id: "note",
+                    label: {type: "plain_text", text: "Your note :)"},
+                    element: { type: "plain_text_input", action_id: "note_text" },
+                },
+                {
+                    type: "section",
+                    text: {
+                        type: "plain_text",
+                        text: "It will be published on this site: https://coolv3.github.io/christmas-present-website/"
+                    }
+                },
+                {
+                    type: "actions",
+                    elements: [
+                        {
+                            type: "button",
+                            text: { type: "plain_text", text: "Send note" },
+                            action_id: "send_note",
+                            style: "primary",
+                        },
+                    ],
+                }]
+        })
+    })
+
+    await app.start(3000)
     console.log("The bot is now running. ")
-
-
 })();
