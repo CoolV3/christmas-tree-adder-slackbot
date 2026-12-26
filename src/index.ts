@@ -1,7 +1,7 @@
 import {App} from "@slack/bolt"
 import {config} from "dotenv"
-import {getDatabase, onChildAdded, push, ref,} from "firebase/database";
-import { initializeApp, type FirebaseOptions } from "firebase/app";
+import {getDatabase, push, ref,} from "firebase/database";
+import { initializeApp} from "firebase/app";
 
 config();
 
@@ -32,9 +32,10 @@ const addNote = async (picture: number, message: string, name: string) => {
     await push(notebook, {
         name,
         message,
-        picture: `./art/present${picture}.png`,
+        picture: `present${picture}.png`,
         x: Math.floor(Math.random() * (treeCoordinates.maxx - treeCoordinates.minx + 1)) + treeCoordinates.minx,
-        y: Math.floor(Math.random() * (treeCoordinates.maxy - treeCoordinates.miny + 1)) + treeCoordinates.miny
+        y: Math.floor(Math.random() * (treeCoordinates.maxy - treeCoordinates.miny + 1)) + treeCoordinates.miny,
+        addedOverSlack: true,
     })
 }
 
@@ -62,10 +63,54 @@ const addNote = async (picture: number, message: string, name: string) => {
                 },
                 {
                     type: "section",
+                    text: {type: "plain_text", text: "Choose the style of your present"}
+                },
+                {
+                    type: "section",
                     text: {
                         type: "plain_text",
                         text: "It will be published on this site: https://coolv3.github.io/christmas-present-website/"
                     }
+                },
+                {
+                    type: "section",
+                    text: {type: "plain_text", text: "Present 1"},
+                    accessory: {
+                        type: "image",
+                        image_url: "/images/present1.png",
+                        alt_text: "Present Image 1"
+                    }
+                },
+                {
+                    type: "section",
+                    text: {type: "plain_text", text: "Present 2"},
+                    accessory: {
+                        type: "image",
+                        image_url: "./images/present2.png",
+                        alt_text: "Present Image 2"
+                    }
+                },
+                {
+                    type: "section",
+                    text: {type: "plain_text", text: "Present 3"},
+                    accessory: {
+                        type: "image",
+                        image_url: "./images/present3.png",
+                        alt_text: "Present Image 3"
+                    }
+                },
+                {
+                    type: "actions",
+                    block_id: "present_selector",
+                    elements: [{
+                            type: "radio_buttons",
+                            action_id: "present_selector_action",
+                            options: [
+                                { "text": { "type": "plain_text", "text": "Present 1" }, "value": "1" },
+                                { "text": { "type": "plain_text", "text": "Present 2" }, "value": "2" },
+                                { "text": { "type": "plain_text", "text": "Present 3" }, "value": "3" }
+                            ]
+                        }]
                 },
                 {
                     type: "actions",
@@ -81,18 +126,28 @@ const addNote = async (picture: number, message: string, name: string) => {
         })
     })
 
-    app.action("send_note", async ({ ack, body, say}) => {
-        await ack
-        const userId = body.user.id
-        const note = body.state?.values["note"]?.["note_text"]?.value?.trim()
+    app.action("present_selector_action", async ({ack}) => {
+        await ack()
+    })
 
-        if (!note) {
-            await say?.("Please write a note :hs: ");
+    app.action("send_note", async ({ ack, body, say}) => {
+        await ack()
+        const userId = body.user.id
+        const message = body.state?.values["note"]?.["note_text"]?.value?.trim()
+        const imageSelection = Number(body.state?.values?.present_selector?.present_selector_action?.selected_option?.value)
+        console.log(imageSelection)
+
+        if (!message) {
+            await say?.("Please write a note :hs: ")
+            return
+        }
+        if (!imageSelection) {
+            await say?.("Please pick a present style for your note.")
             return
         }
 
-        addNote(3, note, userId)
-        await say?.("Note saved.")
+        await addNote(imageSelection, message, userId)
+        await say?.("Thank you for your message. You can view it here: https://coolv3.github.io/christmas-present-website/")
     })
 
     await app.start(3000)
