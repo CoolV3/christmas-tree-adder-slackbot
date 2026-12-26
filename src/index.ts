@@ -63,14 +63,14 @@ const addNote = async (picture: number, message: string, name: string) => {
                 },
                 {
                     type: "section",
-                    text: {type: "plain_text", text: "Choose the style of your present"}
-                },
-                {
-                    type: "section",
                     text: {
                         type: "plain_text",
                         text: "It will be published on this site: https://coolv3.github.io/christmas-present-website/"
                     }
+                },
+                {
+                    type: "section",
+                    text: {type: "plain_text", text: "Choose the style of your present"}
                 },
                 {
                     type: "section",
@@ -130,12 +130,12 @@ const addNote = async (picture: number, message: string, name: string) => {
         await ack()
     })
 
+
     app.action("send_note", async ({ ack, body, say}) => {
         await ack()
         const userId = body.user.id
         const message = body.state?.values["note"]?.["note_text"]?.value?.trim()
         const imageSelection = Number(body.state?.values?.present_selector?.present_selector_action?.selected_option?.value)
-        console.log(imageSelection)
 
         if (!message) {
             await say?.("Please write a note :hs: ")
